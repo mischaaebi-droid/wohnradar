@@ -179,50 +179,48 @@ body.wr-bauland .wr-related-links a {
 body.wr-bauland .wr-related-links a:hover { text-decoration-color: currentColor; }
 </style>
 <style>
-/* Wohnradar Baulandkarte – ausschliesslich neue Kartenkomponenten. */
-#wr-blmap-card{box-sizing:border-box;min-width:0}
+/* Wohnradar Baulandkarte – offene, responsive Infografik. */
+#wr-blmap-card{box-sizing:border-box;min-width:0;background:transparent;border:0;box-shadow:none;padding:18px 0 8px;max-width:100%}
 #wr-blmap-card *{box-sizing:border-box}
-#wr-blmap-card h2{margin:0 0 6px;font-size:20px;color:var(--ink,#352a28)}
-#wr-blmap-card .wr-blmap-subtitle{font-size:13px;line-height:1.5;color:var(--muted,#786761);margin:0 0 15px}
-#wr-blmap-card .wr-blmap-grid{display:grid;grid-template-columns:minmax(0,1fr) 215px;gap:15px;align-items:stretch}
-#wr-blmap-card .wr-blmap-frame{position:relative;min-width:0;height:470px;border:1px solid var(--line,#ded5ce);background:#e7f0ef;overflow:hidden;touch-action:none;cursor:grab}
-#wr-blmap-card .wr-blmap-frame:active{cursor:grabbing}
+#wr-blmap-card h2{margin:0 0 4px;font-size:20px;color:var(--ink,#352a28)}
+#wr-blmap-card .wr-blmap-subtitle{font-size:13px;line-height:1.5;color:var(--muted,#786761);margin:0 0 12px}
+#wr-blmap-card .wr-blmap-grid{display:block;min-width:0}
+#wr-blmap-card .wr-blmap-frame{position:relative;width:100%;aspect-ratio:1.6;overflow:hidden;touch-action:pan-y;background:transparent;cursor:default}
 #wr-blmap-card canvas{width:100%;height:100%;display:block}
-#wr-blmap-card .wr-blmap-zoom{position:absolute;right:10px;top:10px;z-index:2;display:flex;flex-direction:column;gap:5px}
-#wr-blmap-card .wr-blmap-zoom button{min-width:35px;height:35px;padding:0 7px;border:1px solid #c8d3cf;border-radius:5px;background:#fff;color:#344541;font-size:20px;cursor:pointer}
-#wr-blmap-card .wr-blmap-help{position:absolute;left:10px;bottom:9px;background:#ffffffeb;color:#586e65;border:1px solid #d8e1dd;padding:5px 8px;font-size:11px;pointer-events:none}
-#wr-blmap-card .wr-blmap-aside{border:1px solid var(--line,#ded5ce);padding:13px;min-width:0}
-#wr-blmap-card .wr-blmap-aside h3{font-size:14px;margin:0 0 8px;color:var(--ink,#352a28)}
+#wr-blmap-card .wr-blmap-controls{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:6px 0 12px;min-height:34px}
+#wr-blmap-card .wr-blmap-controls button{font:inherit;color:var(--ink,#352a28);background:transparent;border:1px solid var(--line,#ded5ce);border-radius:4px;min-width:34px;min-height:34px;cursor:pointer}
+#wr-blmap-card #wr-blmap-reset{border:0;text-decoration:underline;font-size:12px;padding:6px 0;}
+#wr-blmap-card [hidden]{display:none!important}
+#wr-blmap-card .wr-blmap-aside{min-width:0;padding:0;border:0;background:transparent}
+#wr-blmap-card .wr-blmap-legend-title{font-size:13px;margin:0 0 7px;color:var(--ink,#352a28)}
+#wr-blmap-card .wr-blmap-legend{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0}
+#wr-blmap-card .wr-blmap-legend-item{min-width:0;text-align:center;font-size:clamp(10px,2.8vw,13px);font-variant-numeric:tabular-nums;white-space:nowrap}
+#wr-blmap-card .wr-blmap-swatch{display:block;height:12px;width:100%;margin-bottom:5px}
 #wr-blmap-card .wr-blmap-note{font-size:12px;line-height:1.5;color:var(--muted,#786761)}
-#wr-blmap-card .wr-blmap-legend-item{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:11px}
-#wr-blmap-card .wr-blmap-swatch{width:15px;height:15px;flex:none;border:1px solid #0001}
-#wr-blmap-card .wr-blmap-count{margin-left:auto;color:var(--muted,#786761)}
-#wr-blmap-card .wr-blmap-details{border-top:1px solid var(--line,#ded5ce);margin-top:16px;padding-top:13px;line-height:1.45}
-#wr-blmap-card .wr-blmap-place{font-size:15px;font-weight:750;margin:6px 0}
-#wr-blmap-card .wr-blmap-price{font-size:22px;font-weight:800;margin:8px 0;color:var(--ink,#352a28)}
-#wr-blmap-card .wr-blmap-legal{font-size:11px;color:var(--muted,#786761);line-height:1.5;margin:13px 0 0}
+#wr-blmap-card .wr-blmap-details:not(:empty){border-top:1px solid var(--line,#ded5ce);margin-top:14px;padding-top:10px;line-height:1.45}
+#wr-blmap-card .wr-blmap-place{font-size:15px;font-weight:750;margin:4px 0}
+#wr-blmap-card .wr-blmap-price{font-size:22px;font-weight:800;margin:4px 0;color:var(--ink,#352a28)}
+#wr-blmap-card .wr-blmap-legal{font-size:11px;color:var(--muted,#786761);line-height:1.5;margin:12px 0 0}
 #wr-blmap-tooltip{position:fixed;z-index:10000;pointer-events:none;display:none;background:#273832;color:white;padding:7px 10px;border-radius:5px;font-size:12px;max-width:230px}
-@media(max-width:760px){#wr-blmap-card .wr-blmap-grid{grid-template-columns:1fr}#wr-blmap-card .wr-blmap-frame{height:360px}#wr-blmap-card .wr-blmap-aside{padding:12px}#wr-blmap-card .wr-blmap-legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}#wr-blmap-card .wr-blmap-legend-item{font-size:10px}#wr-blmap-card .wr-blmap-details{margin-top:10px}}
-
-/* Mobile Karte: ein Finger scrollt die Seite; mit zwei Fingern wird die Karte bedient. */
 @media(max-width:760px){
- #wr-blmap-card{padding:12px 10px 14px}
- #wr-blmap-card .wr-blmap-frame{height:440px;touch-action:pan-y;cursor:default}
- #wr-blmap-card .wr-blmap-grid{gap:10px}
- #wr-blmap-card .wr-blmap-aside{padding:11px}
- #wr-blmap-card .wr-blmap-legend{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 8px}
- #wr-blmap-card .wr-blmap-legend-item{font-size:11px;gap:6px;margin:5px 0}
- #wr-blmap-card .wr-blmap-zoom button{min-width:40px;height:40px}
- #wr-blmap-card .wr-blmap-help{font-size:11px;max-width:calc(100% - 80px)}
+ #wr-blmap-card{padding:14px 0 8px}
+ #wr-blmap-card .wr-blmap-frame{width:calc(100% + 16px);margin-inline:-8px}
+ #wr-blmap-card .wr-blmap-controls{min-height:0;margin:4px 0 8px}
+ #wr-blmap-card .wr-blmap-controls:has(#wr-blmap-reset[hidden]){display:none}
+ #wr-blmap-card .wr-blmap-desktop-control{display:none}
 }
-#wr-blmap-card .wr-blmap-zoom .wr-blmap-fullscreen{font-size:19px}
-#wr-blmap-card .wr-blmap-frame.wr-blmap-expanded{
- position:fixed;inset:8px;z-index:20000;width:auto;height:auto;
- border-radius:6px;touch-action:none;cursor:grab;
- box-shadow:0 0 0 20px rgba(0,0,0,.55);
+@media(pointer:coarse){#wr-blmap-card .wr-blmap-desktop-control{display:none}#wr-blmap-card .wr-blmap-controls:has(#wr-blmap-reset[hidden]){display:none}}
+/* Nur Desktop: ein gemeinsamer, dezenter Rahmen um die ganze Infografik. */
+@media (min-width:761px) and (pointer:fine){
+ #wr-blmap-card{
+  width:100%;
+  align-self:stretch;
+  border:1px solid var(--line,#ded5ce);
+  border-radius:12px;
+  padding:18px 18px 16px;
+ }
 }
-@media(max-width:760px){#wr-blmap-card .wr-blmap-frame.wr-blmap-expanded{height:auto}}
-body.wr-blmap-open{overflow:hidden!important}
+
 </style>
 </head>
 <body class="wr-bauland">
@@ -272,28 +270,26 @@ body.wr-blmap-open{overflow:hidden!important}
 </div></section>
 
 <!-- Wohnradar Baulandkarte: Gemeinsame Ausnützungswahl mit dem Rechner, keine zweite Ortssuche. -->
-<section id="wr-blmap-card" class="card" aria-label="Interaktive Schweizer Baulandpreiskarte">
-  <h2>Baulandpreise Schweiz Karte</h2>
-
+<section id="wr-blmap-card" aria-label="Interaktive Schweizer Baulandpreiskarte">
+  <h2>Baulandpreise in der Schweiz</h2>
+  <p class="wr-blmap-subtitle" id="wr-blmap-subtitle">Einfamilienhäuser · Tiefe Ausnützung</p>
   <div class="wr-blmap-grid">
     <div class="wr-blmap-frame" id="wr-blmap-frame" aria-label="Interaktive Karte der Schweizer Postleitzahlgebiete">
       <canvas id="wr-blmap-canvas" aria-label="Schweizer Karte mit Baulandpreisen"></canvas>
-      <div class="wr-blmap-zoom">
-        <button id="wr-blmap-zoom-in" type="button" aria-label="Karte vergrössern">+</button>
-        <button id="wr-blmap-zoom-out" type="button" aria-label="Karte verkleinern">−</button>
-        <button id="wr-blmap-reset" type="button" aria-label="Gesamte Schweiz anzeigen" title="Gesamtansicht">⌂</button>
-         <button id="wr-blmap-fullscreen" class="wr-blmap-fullscreen" type="button" aria-label="Karte im Vollbild anzeigen" title="Karte vergrössern">⛶</button>
-      </div>
-      <div class="wr-blmap-help">Ein Finger: Seite scrollen · zwei Finger: Karte bewegen</div>
+    </div>
+    <div class="wr-blmap-controls">
+      <button class="wr-blmap-desktop-control" id="wr-blmap-zoom-in" type="button" aria-label="Karte vergrössern">+</button>
+      <button class="wr-blmap-desktop-control" id="wr-blmap-zoom-out" type="button" aria-label="Karte verkleinern">−</button>
+      <button id="wr-blmap-reset" type="button" hidden>Gesamtansicht</button>
     </div>
     <aside class="wr-blmap-aside">
-      <p class="wr-blmap-note" id="wr-blmap-summary" hidden>Karte wird geladen …</p>
+      <p class="wr-blmap-note" id="wr-blmap-summary" role="status">Karte wird geladen …</p>
+      <p class="wr-blmap-legend-title">Geschätzter Baulandpreis in CHF/m²</p>
       <div class="wr-blmap-legend" id="wr-blmap-legend"></div>
-       <div class="wr-blmap-details" id="wr-blmap-details"></div>
-
+      <p class="wr-blmap-legal">Modellbasierte Schätzung von Wohnradar nach PLZ-Gebieten. Grau: keine ausreichenden Daten.</p>
+      <div class="wr-blmap-details" id="wr-blmap-details" aria-live="polite"></div>
     </aside>
   </div>
-
 </section>
 <div id="wr-blmap-tooltip" role="status"></div>
 
@@ -437,7 +433,7 @@ body.wr-blmap-open{overflow:hidden!important}
 </nav>
 
 <script src="javascript_dateien/bauland.js?v=20261124-shared1"></script>
-<script src="javascript_dateien/baulandkarte.js?v=20261124-shared1" defer></script>
+<script src="javascript_dateien/baulandkarte.js?v=20261130-infografik1" defer></script>
 <!-- Gemeinsame Ergebnissteuerung: zeigt die Schätzung auch mobil an. -->
 <script src="javascript_dateien/ux-flow.js?v=bauland-mobile-fix-20261121"></script>
 <!-- Footer-Inhalt wird ausschliesslich aus footer.html geladen. -->
