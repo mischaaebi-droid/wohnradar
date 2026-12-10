@@ -563,6 +563,33 @@
           .home-info-links { gap:12px 18px; margin-top:28px; }
         }
 
+
+        /* Regionale Immobilienpreise: erweiterbares, kompaktes Linkraster */
+        .home-regions { margin-top:34px; padding-top:24px; border-top:1px solid var(--line); }
+        .home-regions .home-section-title { margin-bottom:8px; }
+        .home-regions-intro { color:var(--muted); font-size:15px; line-height:1.55; margin:0 0 15px; }
+        .home-region-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+        .home-region-link {
+            display:flex; align-items:center; justify-content:space-between; gap:8px;
+            min-width:0; min-height:58px; padding:10px 15px;
+            background:#fff; border:1px solid var(--line); border-radius:9px;
+            color:var(--ink); text-decoration:none; line-height:1.2;
+        }
+        .home-region-link:hover,.home-region-link:focus-visible { border-color:var(--accent); color:var(--accent-dark); }
+        .home-region-link:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+        .home-region-name { display:block; font-size:17px; font-weight:750; }
+        .home-region-type { display:block; font-size:11px; color:var(--muted); margin-bottom:3px; }
+        .home-region-arrow { color:var(--accent); font-size:18px; flex-shrink:0; }
+        .home-regions + .home-extras { margin-top:28px; padding-top:22px; }
+        @media(max-width:650px) {
+            .home-regions { margin-top:26px; padding-top:20px; }
+            .home-regions-intro { font-size:14px; margin-bottom:12px; }
+            .home-region-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+            .home-region-link { padding:9px 12px; min-height:54px; }
+            .home-region-name { font-size:16px; }
+            .home-regions + .home-extras { margin-top:24px; padding-top:18px; }
+        }
+
     </style>
 
 
@@ -855,6 +882,18 @@
             </section>
 
 
+
+            <!-- Regionale Immobilienpreise: weitere veröffentlichte Regionen hier ergänzen. -->
+            <section class="home-regions" aria-labelledby="regions-heading">
+                <h2 id="regions-heading" class="home-section-title">Immobilienpreise nach Regionen</h2>
+                <p class="home-regions-intro">Vergleichen Sie Haus- und Wohnungspreise in Schweizer Städten und Agglomerationen – nach Quartier und Ortschaft.</p>
+                <div class="home-region-grid">
+                    <a class="home-region-link" href="immobilienpreise-bern.html">
+                        <span><span class="home-region-type">Immobilienpreise</span><span class="home-region-name">Bern</span></span>
+                        <span class="home-region-arrow" aria-hidden="true">→</span>
+                    </a>
+                </div>
+            </section>
 
             <section class="home-extras" aria-labelledby="extras-heading">
               <h2 id="extras-heading" class="home-section-title">Weitere Angebote</h2>
