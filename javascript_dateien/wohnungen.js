@@ -86,6 +86,199 @@ async function starteWohnungswert() {
     // STATUS
     // ==========================================================
 
+    // Gemeinsame Berechnung für Rechner und regionale Preiskarten.
+    function berechneWert(m, w, balcony, b, floor, lift, type, metrics, S) {
+        const base =
+            m * w * Math.pow(w / 100, -.035);
+
+        // ------------------------------------------------------
+        // BALKON / TERRASSE
+        // ------------------------------------------------------
+
+        const effectiveBalcony =
+            Math.min(balcony, 40) +
+            Math.max(0, balcony - 40) * .35;
+
+        const balconyValue =
+            m * .22 * effectiveBalcony;
+
+        // ------------------------------------------------------
+        // ALTER UND RENOVATIONEN
+        // ------------------------------------------------------
+
+        let ageDed = 0;
+        let referenceAgeDed = 0;
+
+        for (const p of PARTS) {
+
+            const cost =
+                p.cost *
+                Math.pow(w / 100, p.exp) *
+                Math.pow(m / 10000, .18);
+
+            const renovated = clamp(
+                Number(S.renovations[p.id] ?? b) || b,
+                b,
+                YEAR
+            );
+
+            ageDed += cost *
+                clamp(
+                    (YEAR - renovated) / p.life,
+                    0,
+                    1
+                );
+
+            referenceAgeDed += cost *
+                clamp(
+                    DEFAULT_AGES[p.id] / p.life,
+                    0,
+                    1
+                );
+        }
+
+        const gross =
+            base +
+            balconyValue +
+            referenceAgeDed;
+
+        const afterAge =
+            Math.max(0, gross - ageDed);
+
+        // ------------------------------------------------------
+        // WOHNUNGSTYP
+        // ------------------------------------------------------
+
+        const typePct = {
+            standard: 0,
+            attic: 8,
+            garden: 2
+        }[type];
+
+        // ------------------------------------------------------
+        // STOCKWERK UND LIFT
+        // ------------------------------------------------------
+
+        const floorPct = lift
+            ? clamp((floor - 2) * .7, -1.4, 4)
+            : (
+                floor <= 2
+                    ? clamp((floor - 2) * .7, -1.4, 0)
+                    : -Math.min(7, (floor - 2) * 1.8)
+            );
+
+        const liftPct =
+            lift ? 0 : (floor >= 2 ? -1.5 : 0);
+
+        // ------------------------------------------------------
+        // MIKROLAGE UND QUALITÄT
+        // ------------------------------------------------------
+
+        let micro = 0;
+        let quality = 0;
+
+        for (const s of METRICS) {
+
+            const i = metrics[s.id] ?? s.def;
+
+            if (s.id === 'quality') {
+                quality = s.values[i];
+            } else {
+                micro += s.values[i];
+            }
+        }
+
+        micro = clamp(micro, -20, 20);
+
+        const adjusted =
+            afterAge *
+            (
+                1 +
+                (
+                    typePct +
+                    floorPct +
+                    liftPct +
+                    micro +
+                    quality
+                ) / 100
+            );
+
+        // ======================================================
+        // GARAGEN UND AUSSENPARKPLÄTZE – KORRIGIERT
+        // ======================================================
+
+        const gp = clamp(
+            32000 + .35 * (m - 10000),
+            25000,
+            42000
+        );
+
+        const ap = clamp(
+            12000 + .25 * (m - 10000),
+            7000,
+            19000
+        );
+
+        // 0 Garagen = CHF 0
+        // 1 Garage  = 1 × Einzelpreis
+        // 2 Garagen = 2 × Einzelpreis
+        // usw.
+
+        const garageAdjustment = S.garage * gp;
+
+        const outsideAdjustment = S.outside * ap;
+
+        // ======================================================
+        // KALIBRIERUNG – UNVERÄNDERT
+        // ======================================================
+
+        const ageFactor =
+            b < 1980 ? .88455 :
+            b < 2000 ? .90010 :
+            b < 2015 ? 1.02600 :
+            1.03701;
+
+        // Bisherige Referenzstufen erhalten: 0=alt, 2=normal, 5=neu.
+        // Dazwischen liegende Stufen werden sanft interpoliert.
+        const renovationWeight = [0.5, 0.75, 1, 0.65, 0.25, 0][S.mode] ?? 1;
+
+        const calibratedAgeFactor =
+            1 + (ageFactor - 1) * renovationWeight;
+
+        const generalFactor = 1 / 1.034;
+
+        const largeHomeWeight =
+            clamp((w - 220) / 80, 0, 1);
+
+        const largeHomeFactor =
+            1 +
+            largeHomeWeight *
+            ((1.034 / .9132) - 1);
+
+        const rawResult =
+            (adjusted * .94) *
+            calibratedAgeFactor +
+            garageAdjustment +
+            outsideAdjustment;
+
+        const result = Math.max(
+            0,
+            rawResult *
+            generalFactor *
+            largeHomeFactor
+        );
+        return {result, ageDed, garageAdjustment, outsideAdjustment};
+    }
+    if (document.getElementById('wr-region-map')) {
+        return Object.freeze({
+            reference(plz) {
+                const m = Number(DATA[String(plz)]?.median);
+                if (!Number.isFinite(m) || m <= 0) return null;
+                return berechneWert(m, 110, 12, YEAR - 20, 2, true, 'standard', {}, {mode:2, renovations: renovationYears(2, YEAR - 20), garage:1, outside:0}).result;
+            }
+        });
+    }
+
     const S = {
         plz: DATA['5400'] ? '5400' : Object.keys(DATA)[0],
         garage: 0,
@@ -354,187 +547,8 @@ async function starteWohnungswert() {
         // GRUNDWERT
         // ------------------------------------------------------
 
-        const base =
-            m * w * Math.pow(w / 100, -.035);
-
-        // ------------------------------------------------------
-        // BALKON / TERRASSE
-        // ------------------------------------------------------
-
-        const effectiveBalcony =
-            Math.min(balcony, 40) +
-            Math.max(0, balcony - 40) * .35;
-
-        const balconyValue =
-            m * .22 * effectiveBalcony;
-
-        // ------------------------------------------------------
-        // ALTER UND RENOVATIONEN
-        // ------------------------------------------------------
-
-        let ageDed = 0;
-        let referenceAgeDed = 0;
-
-        for (const p of PARTS) {
-
-            const cost =
-                p.cost *
-                Math.pow(w / 100, p.exp) *
-                Math.pow(m / 10000, .18);
-
-            const renovated = clamp(
-                Number(S.renovations[p.id] ?? b) || b,
-                b,
-                YEAR
-            );
-
-            ageDed += cost *
-                clamp(
-                    (YEAR - renovated) / p.life,
-                    0,
-                    1
-                );
-
-            referenceAgeDed += cost *
-                clamp(
-                    DEFAULT_AGES[p.id] / p.life,
-                    0,
-                    1
-                );
-        }
-
-        const gross =
-            base +
-            balconyValue +
-            referenceAgeDed;
-
-        const afterAge =
-            Math.max(0, gross - ageDed);
-
-        // ------------------------------------------------------
-        // WOHNUNGSTYP
-        // ------------------------------------------------------
-
-        const typePct = {
-            standard: 0,
-            attic: 8,
-            garden: 2
-        }[type];
-
-        // ------------------------------------------------------
-        // STOCKWERK UND LIFT
-        // ------------------------------------------------------
-
-        const floorPct = lift
-            ? clamp((floor - 2) * .7, -1.4, 4)
-            : (
-                floor <= 2
-                    ? clamp((floor - 2) * .7, -1.4, 0)
-                    : -Math.min(7, (floor - 2) * 1.8)
-            );
-
-        const liftPct =
-            lift ? 0 : (floor >= 2 ? -1.5 : 0);
-
-        // ------------------------------------------------------
-        // MIKROLAGE UND QUALITÄT
-        // ------------------------------------------------------
-
-        let micro = 0;
-        let quality = 0;
-
-        for (const s of METRICS) {
-
-            const i = +$(s.id).value;
-
-            $(s.id + 'v').textContent = s.names[i];
-
-            if (s.id === 'quality') {
-                quality = s.values[i];
-            } else {
-                micro += s.values[i];
-            }
-        }
-
-        micro = clamp(micro, -20, 20);
-
-        const adjusted =
-            afterAge *
-            (
-                1 +
-                (
-                    typePct +
-                    floorPct +
-                    liftPct +
-                    micro +
-                    quality
-                ) / 100
-            );
-
-        // ======================================================
-        // GARAGEN UND AUSSENPARKPLÄTZE – KORRIGIERT
-        // ======================================================
-
-        const gp = clamp(
-            32000 + .35 * (m - 10000),
-            25000,
-            42000
-        );
-
-        const ap = clamp(
-            12000 + .25 * (m - 10000),
-            7000,
-            19000
-        );
-
-        // 0 Garagen = CHF 0
-        // 1 Garage  = 1 × Einzelpreis
-        // 2 Garagen = 2 × Einzelpreis
-        // usw.
-
-        const garageAdjustment = S.garage * gp;
-
-        const outsideAdjustment = S.outside * ap;
-
-        // ======================================================
-        // KALIBRIERUNG – UNVERÄNDERT
-        // ======================================================
-
-        const ageFactor =
-            b < 1980 ? .88455 :
-            b < 2000 ? .90010 :
-            b < 2015 ? 1.02600 :
-            1.03701;
-
-        // Bisherige Referenzstufen erhalten: 0=alt, 2=normal, 5=neu.
-        // Dazwischen liegende Stufen werden sanft interpoliert.
-        const renovationWeight = [0.5, 0.75, 1, 0.65, 0.25, 0][S.mode] ?? 1;
-
-        const calibratedAgeFactor =
-            1 + (ageFactor - 1) * renovationWeight;
-
-        const generalFactor = 1 / 1.034;
-
-        const largeHomeWeight =
-            clamp((w - 220) / 80, 0, 1);
-
-        const largeHomeFactor =
-            1 +
-            largeHomeWeight *
-            ((1.034 / .9132) - 1);
-
-        const rawResult =
-            (adjusted * .94) *
-            calibratedAgeFactor +
-            garageAdjustment +
-            outsideAdjustment;
-
-        const result = Math.max(
-            0,
-            rawResult *
-            generalFactor *
-            largeHomeFactor
-        );
+        for (const metric of METRICS) $(metric.id + 'v').textContent = metric.names[+$(metric.id).value];
+        const {result, ageDed, garageAdjustment, outsideAdjustment} = berechneWert(m, w, balcony, b, floor, lift, type, Object.fromEntries(METRICS.map(s => [s.id, +$(s.id).value])), S);
 
         // ======================================================
         // VERKEHRSWERT – ERST NACH KLICK ANZEIGEN
@@ -783,7 +797,8 @@ async function starteWohnungswert() {
 // FEHLERBEHANDLUNG
 // ============================================================
 
-starteWohnungswert().catch(error => {
+window.wrWohnungReady = starteWohnungswert();
+window.wrWohnungReady.catch(error => {
 
     console.error(
         'Wohnungswert: Datenfehler',

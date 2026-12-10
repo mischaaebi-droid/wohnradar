@@ -196,6 +196,172 @@ async function starteHauswert() {
     // ZUSTAND DER ANWENDUNG
     // ==================================================
 
+    // Gemeinsame Berechnung für Rechner und regionale Preiskarten.
+    function berechneWert(m, w, g, b, type, metrics, S) {
+        let ageDed = 0;
+
+        for (const p of PARTS) {
+
+            let cost = p.k *
+                Math.pow(w / 180, p.a) *
+                Math.pow(m / 10000, p.b);
+
+            cost = clamp(
+                cost,
+                p.lo ?? 0,
+                p.hi ?? Infinity
+            );
+
+            let renovated = clamp(
+                Number(S.renovations[p.id] ?? b) || b,
+                b,
+                YEAR
+            );
+
+            ageDed += cost *
+                clamp(
+                    (YEAR - renovated) / p.l,
+                    0,
+                    1
+                );
+        }
+
+
+        // ----------------------------------------------
+        // GRUNDWERT
+        // ----------------------------------------------
+
+        const effectiveLand = Math.max(40, g);
+
+        const ref = m * w *
+            Math.pow(w / 180, -.426) *
+            Math.pow(effectiveLand / 590, .145) *
+            1.18;
+
+
+        // ----------------------------------------------
+        // RESTALTER
+        // ----------------------------------------------
+
+        const residualAge = -Math.min(
+            3.5,
+            Math.max(0, YEAR - b - 15) * .045
+        );
+
+
+        // ----------------------------------------------
+        // HAUSTYP
+        // ----------------------------------------------
+
+        const typePct = {
+            free: 0.5,
+            end: -3.5,
+            mid: -6
+        }[
+            type
+        ];
+
+
+        // ----------------------------------------------
+        // MIKROLAGE UND QUALITÄT
+        // ----------------------------------------------
+
+        let micro = 0;
+        let quality = 0;
+
+        for (const s of METRICS) {
+
+            const index = metrics[s.id] ?? s.def;
+
+            if (s.id === 'quality') {
+
+                quality = s.values[index];
+
+            } else {
+
+                micro += s.values[index];
+            }
+        }
+
+        micro = clamp(micro, -20, 20);
+
+
+        // ----------------------------------------------
+        // ANGEPASSTER HAUSWERT
+        // ----------------------------------------------
+
+        const afterAge = Math.max(
+            0,
+            ref - ageDed
+        );
+
+        const adjusted = afterAge *
+            (
+                1 +
+                (
+                    typePct +
+                    micro +
+                    quality +
+                    residualAge
+                ) / 100
+            );
+
+
+        // ----------------------------------------------
+        // GARAGEN UND AUSSENPARKPLÄTZE
+        // ----------------------------------------------
+
+        // Einzelpreis einer Garage
+        const gp = clamp(
+            33000 + .5 * (m - 10000),
+            28000,
+            38000
+        );
+
+        // Einzelpreis eines Aussenparkplatzes
+        const ap = clamp(
+            12000 + .6 * (m - 10000),
+            8000,
+            18000
+        );
+
+        // KORRIGIERT:
+        // Anzahl × Einzelpreis
+        //
+        // 0 Garagen = CHF 0
+        // 1 Garage  = 1 × gp
+        // 2 Garagen = 2 × gp
+        //
+        // Gleiches Prinzip für Aussenparkplätze.
+
+        const garageAdjustment = S.garage * gp;
+
+        const outsideAdjustment = S.outside * ap;
+
+        const park =
+            garageAdjustment + outsideAdjustment;
+
+
+        // ----------------------------------------------
+        // TOTAL VERKEHRSWERT
+        // ----------------------------------------------
+
+        const result = Math.max(
+            0,
+            adjusted + park
+        );
+        return {result, ageDed, garageAdjustment, outsideAdjustment};
+    }
+    if (document.getElementById('wr-region-map')) {
+        return Object.freeze({
+            reference(plz) {
+                const m = Number(DATA[String(plz)]?.median);
+                if (!Number.isFinite(m) || m <= 0) return null;
+                return berechneWert(m, 140, 410, YEAR - 20, 'free', {}, {mode:2, renovations: renovationsFor(2, YEAR - 20), garage:1, outside:0}).result;
+            }
+        });
+    }
+
     const S = {
         plz: '5400',
         garage: 0,
@@ -522,163 +688,8 @@ async function starteHauswert() {
         // ALTERSABZUG
         // ----------------------------------------------
 
-        let ageDed = 0;
-
-        for (const p of PARTS) {
-
-            let cost = p.k *
-                Math.pow(w / 180, p.a) *
-                Math.pow(m / 10000, p.b);
-
-            cost = clamp(
-                cost,
-                p.lo ?? 0,
-                p.hi ?? Infinity
-            );
-
-            let renovated = clamp(
-                Number(S.renovations[p.id] ?? b) || b,
-                b,
-                YEAR
-            );
-
-            ageDed += cost *
-                clamp(
-                    (YEAR - renovated) / p.l,
-                    0,
-                    1
-                );
-        }
-
-
-        // ----------------------------------------------
-        // GRUNDWERT
-        // ----------------------------------------------
-
-        const effectiveLand = Math.max(40, g);
-
-        const ref = m * w *
-            Math.pow(w / 180, -.426) *
-            Math.pow(effectiveLand / 590, .145) *
-            1.18;
-
-
-        // ----------------------------------------------
-        // RESTALTER
-        // ----------------------------------------------
-
-        const residualAge = -Math.min(
-            3.5,
-            Math.max(0, YEAR - b - 15) * .045
-        );
-
-
-        // ----------------------------------------------
-        // HAUSTYP
-        // ----------------------------------------------
-
-        const typePct = {
-            free: 0.5,
-            end: -3.5,
-            mid: -6
-        }[
-            document.querySelector(
-                'input[name=houseType]:checked'
-            ).value
-        ];
-
-
-        // ----------------------------------------------
-        // MIKROLAGE UND QUALITÄT
-        // ----------------------------------------------
-
-        let micro = 0;
-        let quality = 0;
-
-        for (const s of METRICS) {
-
-            const index = +$(s.id).value;
-
-            $(s.id + 'v').textContent =
-                s.names[index];
-
-            if (s.id === 'quality') {
-
-                quality = s.values[index];
-
-            } else {
-
-                micro += s.values[index];
-            }
-        }
-
-        micro = clamp(micro, -20, 20);
-
-
-        // ----------------------------------------------
-        // ANGEPASSTER HAUSWERT
-        // ----------------------------------------------
-
-        const afterAge = Math.max(
-            0,
-            ref - ageDed
-        );
-
-        const adjusted = afterAge *
-            (
-                1 +
-                (
-                    typePct +
-                    micro +
-                    quality +
-                    residualAge
-                ) / 100
-            );
-
-
-        // ----------------------------------------------
-        // GARAGEN UND AUSSENPARKPLÄTZE
-        // ----------------------------------------------
-
-        // Einzelpreis einer Garage
-        const gp = clamp(
-            33000 + .5 * (m - 10000),
-            28000,
-            38000
-        );
-
-        // Einzelpreis eines Aussenparkplatzes
-        const ap = clamp(
-            12000 + .6 * (m - 10000),
-            8000,
-            18000
-        );
-
-        // KORRIGIERT:
-        // Anzahl × Einzelpreis
-        //
-        // 0 Garagen = CHF 0
-        // 1 Garage  = 1 × gp
-        // 2 Garagen = 2 × gp
-        //
-        // Gleiches Prinzip für Aussenparkplätze.
-
-        const garageAdjustment = S.garage * gp;
-
-        const outsideAdjustment = S.outside * ap;
-
-        const park =
-            garageAdjustment + outsideAdjustment;
-
-
-        // ----------------------------------------------
-        // TOTAL VERKEHRSWERT
-        // ----------------------------------------------
-
-        const result = Math.max(
-            0,
-            adjusted + park
-        );
+        for (const metric of METRICS) $(metric.id + 'v').textContent = metric.names[+$(metric.id).value];
+        const {result, ageDed, garageAdjustment, outsideAdjustment} = berechneWert(m, w, g, b, document.querySelector('input[name=houseType]:checked').value, Object.fromEntries(METRICS.map(s => [s.id, +$(s.id).value])), S);
 
 
         // ----------------------------------------------
@@ -1061,7 +1072,8 @@ async function starteHauswert() {
 // ANWENDUNG STARTEN
 // ==================================================
 
-starteHauswert().catch(fehler => {
+window.wrHausReady = starteHauswert();
+window.wrHausReady.catch(fehler => {
 
     console.error(
         'Hauswert: Fehler beim Laden der Preisdaten',
