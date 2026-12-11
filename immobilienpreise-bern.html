@@ -262,6 +262,107 @@ function visibleMapBounds(city, rows){
  for(const [x,y] of points){minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y);}
  return {minX,minY,maxX,maxY};
 }
+// Nur Smartphone: vollständige Beschriftung im Quartier oder ausserhalb mit Hinweislinie.
+function renderMobileCityLabels(svg,city,bounds,rows,thresholds){
+ const vb=svg.viewBox.baseVal;
+ const left=vb.x, top=vb.y, vw=vb.width, vh=vb.height;
+ const W=svg.getBoundingClientRect().width;
+ if(!W||!vw)return;
+ const s=W/vw, H=vh*s;
+ const occupied=[], inside=[], outside=[];
+ const positions=[[0,0]]; for(const r of [4,8,12,16,22,30,40])for(let a=0;a<12;a++)positions.push([r*Math.cos(a*Math.PI/6),r*Math.sin(a*Math.PI/6)]);
+ const intersects=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
+ const luminance=hex=>{
+   const c=hex.slice(1).match(/../g).map(v=>parseInt(v,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
+   return .2126*c[0]+.7152*c[1]+.0722*c[2];
+ };
+ const px=(x,y)=>[(x-left)*s,(y-top)*s];
+ const geo=(x,y)=>[left+x/s,top+y/s];
+ for(const d of [...rows].sort((a,b)=>a.area-b.area)){
+   const contains=(x,y)=>ctx.isPointInPath(d.g.path,x,y,'evenodd')&&ctx.isPointInPath(city.path,x,y,'evenodd');
+   const [ax,ay]=px(...anchor(d.g,contains));
+   const name=featuredCity[d.plz];
+   ctx.font='750 10px system-ui'; const plzWidth=ctx.measureText(d.plz).width;
+   ctx.font='650 9px system-ui'; const nameWidth=ctx.measureText(name).width;
+   const width=Math.max(plzWidth,nameWidth)+8, height=25;
+   const innerWidth=Math.max(plzWidth*.9,nameWidth*8/9)+3, innerHeight=20;
+   const item={d,name,ax,ay,width,height};
+   // Die beiden dunkelsten Violettstufen (bzw. vergleichbar dunkle Farben) immer extern.
+   const dark=luminance(colorFor(d.values[mode],thresholds))<.16;
+   let placed=null;
+   if(!dark)for(const [dx,dy] of positions){
+     const x=ax+dx,y=ay+dy,b={x:x-innerWidth/2,y:y-10,w:innerWidth,h:innerHeight};
+     if(!contains(...geo(x,y))||occupied.some(c=>intersects(b,c)))continue;
+     // Nur die tatsächlichen Schriftzeilen prüfen, nicht die leeren Ecken des Rechtecks.
+     let ok=true;
+     for(const [lineWidth,baseline,fontSize] of [[plzWidth*.9,-2,9],[nameWidth*8/9,8,8]]){
+       let hits=0,total=0;
+       for(let i=0;i<9;i++)for(const dy of [-fontSize*.75,-fontSize*.35,0]){
+         total++;if(contains(...geo(x+(i/8-.5)*(lineWidth+2),y+baseline+dy)))hits++;
+       }
+       if(hits/total<.89){ok=false;break;}
+     }
+     if(ok){placed={...item,x,y,internal:true};occupied.push(b);break;}
+   }
+   if(placed)inside.push(placed);else outside.push(item);
+ }
+ // Freie weisse Beschriftungsbänder ober- und unterhalb der Karte.
+ // Die Karte behält ihre volle Breite; nur die SVG-Höhe wächst bei Bedarf.
+ const gap=8, edge=4, rowHeight=31;
+ const bands={top:[],bottom:[]};
+ function add(side,item){
+   let row=bands[side].at(-1);
+   if(!row||row.reduce((sum,d)=>sum+d.width+gap,0)+item.width>W-2*edge){row=[];bands[side].push(row);}
+   row.push(item);
+ }
+ for(const item of outside.sort((a,b)=>a.ax-b.ax))add(item.ay<H/2?'top':'bottom',item);
+ const extraTop=bands.top.length?bands.top.length*rowHeight+4:0;
+ const extraBottom=bands.bottom.length?bands.bottom.length*rowHeight+4:0;
+ const newH=vh+(extraTop+extraBottom)/s;
+ svg.setAttribute('viewBox',`${left} ${top-extraTop/s} ${vw} ${newH}`);
+ svg.setAttribute('height',newH);svg.style.aspectRatio=`${vw} / ${newH}`;
+ const leaderLayer=el('g',{'pointer-events':'none'}),textLayer=el('g',{'pointer-events':'none'});
+ svg.append(leaderLayer,textLayer);
+ const obstacles=[], leaders=[];
+ function text(item,x,y){
+   const [gx,gy]=geo(x,y);
+   const g=el('g',{class:'label',style:'fill:#000',transform:`translate(${gx},${gy}) scale(${1/s})`});
+   g.append(el('text',{y:-2,style:`font-size:${item.internal?9:10}px;font-weight:750`},item.d.plz),el('text',{y:item.internal?8:10,style:`font-size:${item.internal?8:9}px;font-weight:650`},item.name));
+   textLayer.append(g);
+   const b=g.getBBox();
+   obstacles.push({x:x+b.x-2,y:y+b.y-2,w:b.width+4,h:b.height+4});
+ }
+ for(const item of inside)text(item,item.x,item.y);
+ for(const side of ['top','bottom']){
+   bands[side].forEach((row,index)=>{
+     row.sort((a,b)=>a.ax-b.ax);
+     let cursor=edge;
+     for(const item of row){item.x=Math.max(item.ax,cursor+item.width/2);cursor=item.x+item.width/2+gap;}
+     cursor=W-edge;
+     for(const item of [...row].reverse()){item.x=Math.min(item.x,cursor-item.width/2);cursor=item.x-item.width/2-gap;}
+     const y=side==='top'?-18-index*rowHeight:H+18+index*rowHeight;
+     for(const item of row){
+       const endY=y+(side==='top'?13:-11);
+       leaders.push({start:[item.ax,item.ay],end:[item.x,endY]});
+       text(item,item.x,y);
+     }
+   });
+ }
+ // Sicherheitsmaske: auch in extrem engen Situationen bleiben alle Texte frei.
+ const mask=el('mask',{id:'mobileLeaderMask',maskUnits:'userSpaceOnUse',maskContentUnits:'userSpaceOnUse',x:left,y:top-extraTop/s,width:vw,height:newH});
+ mask.append(el('rect',{x:left,y:top-extraTop/s,width:vw,height:newH,fill:'white'}));
+ for(const r of obstacles){const [x,y]=geo(r.x,r.y);mask.append(el('rect',{x,y,width:r.w/s,height:r.h/s,fill:'black'}));}
+ svg.querySelector('defs').append(mask);leaderLayer.setAttribute('mask','url(#mobileLeaderMask)');
+ for(const {start,end} of leaders){
+   const points=[start,end].map(p=>geo(...p));
+   const d=points.map((p,i)=>(i?'L':'M')+p.join(',')).join(' ');
+   leaderLayer.append(el('path',{d,fill:'none',stroke:'#746c67','stroke-width':'.8','vector-effect':'non-scaling-stroke','stroke-linecap':'round','stroke-linejoin':'round'}));
+   const [a,b]=geo(...start);
+   leaderLayer.append(el('circle',{cx:a,cy:b,r:1.5/s,fill:'#746c67',stroke:'#fff','stroke-width':'.5','vector-effect':'non-scaling-stroke'}));
+ }
+
+}
+
 function renderCityMap(){
  const svg=$('cityMap'); svg.replaceChildren();
  const city=geometry(polygons(cityBoundary));
@@ -291,6 +392,10 @@ function renderCityMap(){
    labels.push(d);
  }
 
+ if(matchMedia('(max-width:760px)').matches){
+   renderMobileCityLabels(svg,city,bounds,labels,thresholds);
+   return;
+ }
  const occupied=[]; const mobile=matchMedia('(max-width:760px)').matches; const positions=[[0,0],[0,-13],[0,13],[-14,0],[14,0],[-12,-12],[12,-12],[0,-24],[0,24]];
  const vb=svg.viewBox.baseVal, r=svg.getBoundingClientRect(), s=Math.min(r.width/vb.width,r.height/vb.height)||1;
  function fits(b){return !occupied.some(c=>b.x<c.x+c.w&&b.x+b.w>c.x&&b.y<c.y+c.h&&b.y+b.h>c.y)}

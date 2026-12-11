@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Immobilienpreise Thun: Haus- und Wohnungspreise im Vergleich</title>
+<meta name="description" content="Was kosten Häuser und Eigentumswohnungen in Thun und Umgebung? Vergleichen Sie geschätzte Immobilienpreise nach Quartier und Ortschaft auf Karte und Ranglisten."/>
+<meta name="robots" content="index, follow"/>
+<link rel="canonical" href="https://wohnradar.ch/immobilienpreise-thun.html"/>
+<link rel="icon" type="image/png" sizes="96x96" href="/favicon.png"/>
+<meta property="og:type" content="website"/>
+<meta property="og:locale" content="de_CH"/>
+<meta property="og:site_name" content="Wohnradar"/>
+<meta property="og:title" content="Immobilienpreise Thun: Haus- und Wohnungspreise im Vergleich"/>
+<meta property="og:description" content="Was kosten Häuser und Eigentumswohnungen in Thun und Umgebung? Vergleichen Sie geschätzte Immobilienpreise nach Quartier und Ortschaft auf Karte und Ranglisten."/>
+<meta property="og:url" content="https://wohnradar.ch/immobilienpreise-thun.html"/>
+<meta name="twitter:card" content="summary"/>
+<meta name="twitter:title" content="Immobilienpreise Thun: Haus- und Wohnungspreise im Vergleich"/>
+<meta name="twitter:description" content="Was kosten Häuser und Eigentumswohnungen in Thun und Umgebung? Vergleichen Sie geschätzte Immobilienpreise nach Quartier und Ortschaft auf Karte und Ranglisten."/>
+<style>
+:root{--ink:#352a28;--muted:#786761;--line:#ded5ce;--accent:#a4513e;--paper:#faf8f5;--panel:#fff;--soft:#f3eee8;--ghost:#ece7e2}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.52 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header,main{max-width:1080px;margin:auto;padding:0 20px}
+header{display:flex;align-items:center;justify-content:space-between;gap:18px;padding-top:20px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.brand{font-size:23px;font-weight:800;letter-spacing:.035em;color:var(--ink);text-decoration:none}
+.brand em{font-style:normal;color:var(--accent)}
+header nav a{font-size:13px;color:#89542d;text-underline-offset:3px}
+main{padding-top:24px;padding-bottom:32px}
+h1{font-size:clamp(27px,4vw,38px);line-height:1.15;letter-spacing:-.03em;margin:0 0 10px}
+h2{font-size:20px;line-height:1.28;margin:0 0 10px;letter-spacing:-.01em}
+p{margin:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.switch{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+button{font:inherit;color:var(--ink);background:white;border:1px solid var(--line);border-radius:5px;padding:8px 14px;cursor:pointer}
+button.active{background:var(--accent);border-color:var(--accent);color:white;font-weight:650}
+.reference{display:grid;grid-template-columns:220px 1fr;align-items:center;gap:20px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:14px 18px;margin:0 0 14px}
+.illustration{width:100%;height:auto;display:block}
+.ref-title{font-size:18px;font-weight:700;line-height:1.25}
+.specs{display:flex;gap:18px;flex-wrap:wrap;margin-top:10px}
+.spec{border-left:1px solid var(--line);padding-left:12px}
+.spec strong{display:block;font-size:23px;line-height:1.1;font-weight:750;letter-spacing:-.04em}
+.spec small{font-size:12px;color:var(--muted)}
+.section{margin-top:18px}
+.mapframe{padding:8px 0 2px}
+#cityMap{display:block;width:100%;height:auto;max-width:100%}
+.city-base{fill:var(--ghost)}
+.region{stroke:rgba(255,255,255,.9);stroke-width:1.15;stroke-linejoin:round;cursor:pointer}
+.region:hover,.region:focus{stroke:#352a28;stroke-width:2.1;outline:none}
+.minor{fill:#ebe5e0;stroke:#f7f3ef;stroke-width:1}
+.cityoutline-under{fill:none;stroke:#56453f;stroke-opacity:.35;stroke-width:4.6;pointer-events:none;stroke-linejoin:round}
+.cityoutline{fill:none;stroke:#fff;stroke-width:3.1;pointer-events:none;stroke-linejoin:round}
+.label{pointer-events:none;text-anchor:middle;fill:#2d2421}
+.label text{font-size:11px;font-weight:750;letter-spacing:.01em}
+.label .long{font-size:10px;font-weight:650}
+.map-tip{position:fixed;z-index:100;pointer-events:none;background:#352a28;color:white;border-radius:6px;padding:9px 12px;font-size:12px;line-height:1.35;box-shadow:0 3px 12px rgba(53,42,40,.16);max-width:240px}
+.map-tip strong{display:block;font-size:15px;margin-top:2px}
+.map-tip[hidden]{display:none}
+.chart{display:grid;gap:8px}
+.bar-row{display:grid;grid-template-columns:minmax(120px,220px) 1fr auto;gap:10px;align-items:center}
+.bar-label{font-size:14px;line-height:1.25;font-weight:600}
+.bar-track{height:20px;background:#f3eeea;border-radius:999px;overflow:hidden;position:relative}
+.bar-fill{height:100%;border-radius:999px}
+.bar-value{font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.status{margin-top:10px;font-size:12px;color:var(--muted)}
+@media (max-width:760px){
+ header,main{padding-left:14px;padding-right:14px}
+ main{padding-top:18px;padding-bottom:24px}
+ .card{padding:14px}
+ .reference{grid-template-columns:110px 1fr;gap:12px;padding:12px}
+ .ref-title{font-size:16px}
+ .specs{gap:8px}
+ .spec{padding-left:8px}
+ .spec strong{font-size:19px}
+ .spec small{font-size:10px}
+ .bar-row{grid-template-columns:1fr;gap:5px}
+ .bar-track{height:16px}
+ .bar-value{font-size:12px}
+ .bar-label{font-size:13px}
+ .label text{font-size:9px}
+ .label .long{font-size:8px}
+}
+.region{vector-effect:non-scaling-stroke}.bar-track,.bar-fill{border-radius:3px}.chart{gap:7px}@media(max-width:760px){.bar-row{grid-template-columns:minmax(0,1fr) auto;gap:3px 8px}.bar-track{grid-column:1/-1;grid-row:2;height:12px}.bar-value{grid-column:2;grid-row:1}.reference{border:0;padding:4px 0 8px}.section{margin-top:13px}}
+
+#cityMapTitle{margin-bottom:8px}.city-legend{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:1px;margin:0 auto 3px;max-width:690px;font-size:11px;text-align:center;font-variant-numeric:tabular-nums}.city-legend .legend-unit{grid-column:1/-1;text-align:right;color:var(--muted);font-size:11px;margin-bottom:2px}.city-legend i{display:block;height:10px;margin-bottom:3px}.city-legend span{white-space:nowrap}.mapframe{padding:0;margin:0 auto;max-width:100%}.map-cta{text-align:right;margin:2px 0 12px;font-size:14px;font-weight:650}.map-cta a,.wr-related-links a{color:#89542d;text-underline-offset:3px}.map-cta a:hover,.wr-related-links a:hover{color:var(--accent)}#cityBarsTitle,#aggloTitle{font-size:23px;margin-bottom:12px}section:has(>#aggloTitle){margin-top:34px}.wr-below-nav{margin:24px 0 0;padding:0 4px}.wr-below-nav h2{font-size:17px;margin-bottom:8px}.wr-related-links,.wr-info-links{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px}.wr-related-links a{font-size:14px;font-weight:650}.wr-info-links{border-top:1px solid var(--line);margin-top:15px;padding-top:12px;gap:6px 18px}.wr-info-links a{font-size:13px;color:var(--muted);text-decoration:none}.wr-info-links a:hover{text-decoration:underline}.wr-link-mobile{display:none}.label .long{font-weight:650}
+@media(max-width:760px){#cityBarsTitle,#aggloTitle{font-size:22px}section:has(>#aggloTitle){margin-top:28px}.city-legend{font-size:9px;gap:1px}.city-legend i{height:9px}.map-cta{font-size:13px}.wr-below-nav{margin-top:17px;padding:0}.wr-below-nav h2{font-size:15px}.wr-related-links{gap:9px 15px}.wr-related-links a,.wr-info-links a{font-size:12px}.wr-link-desktop{display:none}.wr-link-mobile{display:inline}}
+
+h1{margin-bottom:2px}.page-subtitle{font-size:clamp(16px,2.4vw,22px);line-height:1.3;color:var(--muted);font-weight:500;margin:0 0 15px}#cityMapTitle{margin-bottom:3px}.mapframe{padding:0;margin:0 auto}.city-legend{margin:5px auto 8px}#cityMap{height:auto;display:block}
+
+/* Referenzobjekt als gemeinsamer Auftakt zur Preisauswertung. */
+.reference{border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;padding:10px 0 14px;margin:0 0 10px}
+section:has(>#cityMapTitle){margin-top:12px}
+#cityMapTitle{margin-bottom:0}
+.mapframe{padding:0;margin:0 auto}
+@media(max-width:760px){.reference{padding:5px 0 10px;margin-bottom:8px}section:has(>#cityMapTitle){margin-top:10px}#cityMapTitle{margin-bottom:0}}
+/* Abstand zwischen Kartentitel und Karte (Desktop und Handy). */
+:root{--kartenabstand:13px;--quartiergrenze:2px}
+#cityMapTitle{margin-bottom:2px}
+#cityMapSubtitle{margin-bottom:var(--kartenabstand)}
+#cityMap .region{stroke:#fff;stroke-width:var(--quartiergrenze)}
+#cityMap .region:hover,#cityMap .region:focus{stroke:#352a28;stroke-width:2.5px}
+.mapframe{padding:0;margin:0 auto}
+.map-cta{margin-bottom:24px}
+@media(max-width:760px){.map-cta{margin-bottom:22px}}
+
+.page-title{font-size:clamp(27px,4vw,38px);line-height:1.15;letter-spacing:-.03em;font-weight:700;margin:0 0 2px}
+#cityMapTitle{font-size:clamp(23px,3.2vw,32px);line-height:1.18;margin:0 0 2px}
+/* Redaktionelle Einordnung der regionalen Immobilienpreise. */
+.page-intro{max-width:780px;margin:0 0 17px;line-height:1.55}
+.price-editorial{margin-top:34px;padding-top:20px;border-top:1px solid var(--line);max-width:780px}
+.price-editorial h2{font-size:23px;margin:0 0 10px}
+.price-editorial p{margin:0 0 10px;line-height:1.6}
+.price-editorial p:last-child{margin-bottom:0}
+.price-editorial a{color:#89542d;text-underline-offset:3px}
+@media(max-width:760px){.page-intro{font-size:14px;margin-bottom:14px}.price-editorial{margin-top:26px;padding-top:16px}.price-editorial h2{font-size:20px}.price-editorial p{font-size:14px}}
+@media(max-width:760px){.city-legend span{white-space:normal;overflow-wrap:normal;line-height:1.15}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="https://wohnradar.ch/">WOHN<em>RADAR</em></a><nav><a href="https://wohnradar.ch/">Alle Rechner</a></nav></header>
+<main>
+<section class="card" id="wr-region-map">
+<div class="page-title">Immobilienpreise Thun</div>
+<p class="page-subtitle">Quartiere und Agglomeration</p>
+<p class="page-intro">Was kostet ein Haus oder eine Eigentumswohnung in Thun und Umgebung? Vergleichen Sie die Preise für typische Immobilien in den Thuner Quartieren und den Ortschaften der Agglomeration.</p>
+<div class="switch" role="group" aria-label="Immobilientyp"><button id="house" class="active">Einfamilienhaus</button><button id="flat">Eigentumswohnung</button></div>
+<section class="reference" aria-label="Referenzimmobilie">
+<svg aria-label="Illustration" class="illustration" id="illustration" role="img" viewBox="0 0 240 145"><g id="houseArt"><path d="M12 119 119 84 231 117 125 144Z" fill="#e7e8d9"></path><path d="M43 65 120 23 197 65 197 119 43 119Z" fill="#f0e6d7"></path><path d="M120 23 197 65 197 119 120 119Z" fill="#d7c5b3"></path><path d="M30 69 119 16 211 69 197 76 119 32 43 77Z" fill="#765b50"></path><path d="M120 16 211 69 197 76 120 32Z" fill="#574641"></path><rect fill="#91a6a6" height="23" rx="1" stroke="#fff" stroke-width="3" width="28" x="57" y="79"></rect><rect fill="#91a6a6" height="23" stroke="#fff" stroke-width="3" width="27" x="153" y="79"></rect><rect fill="#9d7962" height="38" width="23" x="96" y="81"></rect><path d="M70 79v23M166 79v23" stroke="white" stroke-width="2"></path><path d="M96 119h23l12 15H85Z" fill="#c8b7a7"></path><circle cx="25" cy="102" fill="#9da88a" r="13"></circle><path d="M25 110v17" stroke="#806b56" stroke-width="3"></path></g><g id="flatArt" style="display:none"><path d="M22 127 122 99 224 125 123 143Z" fill="#e7e8d9"></path><path d="M54 30h100v97H54Z" fill="#e9ddcf"></path><path d="m154 30 34 18v79h-34Z" fill="#c9b4a2"></path><path d="m54 30 34-14 100 32-34-18Z" fill="#80665b"></path><path d="M62 72h84v26H62Z" fill="#ead0b5" stroke="#a4513e" stroke-width="2"></path><g fill="#91a6a6" stroke="#fff" stroke-width="2"><path d="M67 42h26v20H67zM110 42h26v20h-26zM67 76h26v17H67zM110 76h26v17h-26zM67 104h26v16H67zM110 104h26v16h-26z"></path></g></g></svg>
+<div><div class="ref-title" id="refTitle">Typisches Einfamilienhaus</div><div class="specs" id="specs"></div></div>
+</section>
+<section class="section">
+<h1 id="cityMapTitle">So viel kostet ein typisches Einfamilienhaus</h1>
+<p class="page-subtitle" id="cityMapSubtitle">Stadt Thun</p>
+<div class="mapframe"><svg id="cityMap" aria-label="Immobilienpreise in Thun nach Quartier" viewBox="0 0 870 630"></svg></div>
+<div id="cityLegend" class="city-legend" aria-label="Preislegende in Millionen Franken"></div>
+<div class="map-cta"><a id="estimateLink" href="haus.html">Schätzen Sie Ihr Haus</a></div>
+</section>
+<section class="section">
+<h2 id="cityBarsTitle">Stadt Thun: Preise in absteigender Rangfolge</h2>
+<div id="cityBars" class="chart"></div>
+</section>
+<section class="section">
+<h2 id="aggloTitle">Agglomeration Thun: Preise in absteigender Rangfolge</h2>
+<div id="aggloBars" class="chart"></div>
+</section>
+<section class="price-editorial" aria-labelledby="priceEditorialTitle">
+<h2 id="priceEditorialTitle">Immobilienpreise in Thun und Umgebung</h2>
+<p>Wie stark unterscheiden sich die Haus- und Wohnungspreise innerhalb der Stadt Thun? Die Karte zeigt das Preisniveau ausgewählter Postleitzahlgebiete (die Quartiernamen dienen der Orientierung), etwa im Zentrum, im Lerchenfeld, im Dürrenast oder in Gwatt. Die Ranglisten ermöglichen zudem einen Vergleich mit ausgewählten Ortschaften im Grossraum Thun, darunter Steffisburg, Heimberg, Hilterfingen und Spiez.</p>
+<p>Damit die Immobilienpreise vergleichbar sind, berechnet Wohnradar für jeden Standort den geschätzten Marktwert eines Einfamilienhauses mit 140 m² Wohnfläche und 410 m² Grundstücksfläche beziehungsweise einer Eigentumswohnung mit 110 m² Wohnfläche. Beide Referenzobjekte haben das Baujahr 2006. Es handelt sich um modellbasierte Schätzwerte, nicht um tatsächlich erzielte Verkaufspreise. Die Quartiernamen dienen der Orientierung; die Preisgebiete entsprechen Postleitzahlen, nicht den amtlichen Quartiergrenzen.</p>
+<p>Der Wert einer konkreten Immobilie hängt auch von ihrer Lage, ihrem Zustand und ihrer Ausstattung ab. Mit Wohnradar können Sie Ihr <a href="haus.html">Haus kostenlos schätzen</a> oder Ihre <a href="wohnungen.html">Eigentumswohnung kostenlos bewerten</a> – ohne Angabe einer E-Mail-Adresse.</p>
+</section>
+<div class="map-tip" id="mapTip" hidden></div>
+<p id="status" class="status" role="status"></p>
+</section>
+<nav class="wr-below-nav" aria-label="Weitere Angebote und Informationen">
+  <h2>Weitere Berechnungen</h2>
+  <div class="wr-related-links">
+    <a href="haus.html" aria-label="Haus schätzen"><span class="wr-link-desktop">Haus schätzen</span><span class="wr-link-mobile" aria-hidden="true">Haus</span></a>
+    <a href="wohnungen.html" aria-label="Eigentumswohnung schätzen"><span class="wr-link-desktop">Eigentumswohnung schätzen</span><span class="wr-link-mobile" aria-hidden="true">Wohnung</span></a>
+    <a href="bauland.html" aria-label="Baulandpreise berechnen"><span class="wr-link-desktop">Baulandpreise berechnen</span><span class="wr-link-mobile" aria-hidden="true">Bauland</span></a>
+      <a href="miete.html" aria-label="Wohnungsmiete berechnen"><span class="wr-link-desktop">Wohnungsmiete berechnen</span><span class="wr-link-mobile" aria-hidden="true">Miete</span></a>
+  </div>
+  <div class="wr-info-links" aria-label="Weitere Informationen">
+    <a href="ueber-wohnradar.html">Über Wohnradar</a>
+    <a href="faq.html">FAQ</a>
+    <a href="kontakt.html">Kontakt</a>
+    <a href="impressum.html">Impressum</a>
+  </div>
+</nav>
+</main>
+<script src="javascript_dateien/haeuser.js?v=bern-debug-2"></script>
+<script src="javascript_dateien/wohnungen.js?v=bern-debug-2"></script>
+<script>
+const $=id=>document.getElementById(id);
+const palette=['#FFF6BF','#F7DB86','#F5C15F','#F09C4E','#E97C55','#D76870','#BF5C8A','#944C88','#64346E'];
+const fmt=v=>v==null?'–':String(Math.round(v*1e6)).replace(/\B(?=(\d{3})+(?!\d))/g,"'")+'.-';
+const mio=v=>v==null?'–':v.toFixed(2)+' Mio.';
+let mode=0;
+let chosen=[];
+let cityFeatured=[];
+let allData={};
+const featuredCity={"3600":"Zentrum","3603":"Lerchenfeld","3604":"Dürrenast / Neufeld","3608":"Allmendingen","3645":"Gwatt","3624":"Goldiwil"};
+
+const cityBoundary={"type":"MultiPolygon","coordinates":[[[[7.600597677961405,46.77130248037323],[7.601225442273882,46.7697714700461],[7.595603820765702,46.7675304373457],[7.592928819855508,46.76232030972305],[7.587881396586993,46.7438197512451],[7.586086875459205,46.73545899185094],[7.591304030270378,46.72967348122794],[7.596986131356775,46.72850176453228],[7.600835028757911,46.72463192968655],[7.606034665827317,46.72292071294799],[7.608603722899234,46.71875922079659],[7.617860626399422,46.713373013194904],[7.627562703844222,46.71167796660522],[7.631354910244579,46.709367902086825],[7.633305327253407,46.71135350860894],[7.623089869829695,46.72045496002193],[7.62889129351331,46.72282028247937],[7.630335061801754,46.727904822393484],[7.628585324331465,46.73106245119399],[7.630263466812004,46.73392291767587],[7.632498024527004,46.734271781788344],[7.630114724188189,46.73440802245985],[7.632072429364695,46.73452977163867],[7.630203255453353,46.736504719637004],[7.633712821221962,46.74026880161859],[7.628688732302491,46.74002896834042],[7.633317486256308,46.74167636541336],[7.628990676047157,46.742173886532434],[7.631532909014906,46.74210936641323],[7.638855296374273,46.74632737584748],[7.638008835239523,46.747453284787845],[7.641246892224099,46.74897233688727],[7.648337472090494,46.74832180145896],[7.653166421402918,46.75160880021868],[7.656497166029052,46.755176412943015],[7.664731167300445,46.75801471928644],[7.686223837687645,46.75923503975591],[7.690249455362863,46.76133840164088],[7.686640965822406,46.7657081734735],[7.679335617665966,46.76557803171624],[7.672610632278241,46.76886900915822],[7.666281807306397,46.76507038513131],[7.660864192457081,46.76427862641772],[7.656862713456365,46.766306695521834],[7.653513680724302,46.764246768946364],[7.652148001381966,46.76549069371915],[7.646865202171962,46.76465034352063],[7.639880133401198,46.76644661695493],[7.630697309535646,46.763297770322296],[7.626885765957698,46.764534668184226],[7.621779172099131,46.76184790217901],[7.614798061914156,46.761785074637395],[7.60578200510412,46.77038021176085],[7.605234131626022,46.77102867951381],[7.602630280323045,46.77022823830496],[7.600597677961405,46.77130248037323]]]]};
+const agglomeration={"type":"Polygon","coordinates":[[[7.59824260439493,46.70959511763978],[7.589835359141451,46.70965508650147],[7.593427500111296,46.708208317303395],[7.583969901495641,46.69880780691033],[7.581469720671423,46.69869490550528],[7.574931587888265,46.68899941298764],[7.573372137494115,46.68903094008443],[7.551744175010664,46.6922755729971],[7.546394923448464,46.69439105649996],[7.537236088863226,46.69397108865286],[7.531953565799659,46.701126907784065],[7.543094573187954,46.704315227958254],[7.547346862588534,46.711495978207594],[7.547506838941805,46.71824423303978],[7.545329279036835,46.72099439035869],[7.541330268542156,46.723538349956364],[7.543816997282095,46.72493759718164],[7.541940470416457,46.72732129643026],[7.528910198803215,46.734619470679434],[7.531660027308223,46.736742909101594],[7.532578656529458,46.738340655484194],[7.5306042505845,46.739897561864005],[7.53938298228621,46.74284971997954],[7.537925546000305,46.74945454165936],[7.534619717243553,46.74793801402596],[7.529385216863258,46.751951522753465],[7.525723536276279,46.75127429174779],[7.521873087352655,46.752903509441495],[7.520658263169254,46.754460589489796],[7.508401151250374,46.745223132776786],[7.489138270840784,46.74055729859831],[7.475921793084919,46.73352513771335],[7.475889494581318,46.73801747494408],[7.477406208907142,46.73838219705446],[7.474578957675748,46.7408019748305],[7.474060625090638,46.74666985847644],[7.460754980201727,46.75793808308802],[7.459804637932298,46.761216187829916],[7.471258420228206,46.77043028702987],[7.485987877356324,46.77145072431804],[7.487726723664991,46.776053854584625],[7.492544351209182,46.779278372439045],[7.491933945932183,46.783099001236586],[7.482296624235476,46.788945524476745],[7.481204078334026,46.79195668534995],[7.476423185249244,46.79523354878971],[7.484971895606619,46.80095063336478],[7.499942887514139,46.80291458745544],[7.505014216328764,46.80426379901324],[7.507257057342897,46.802234933481195],[7.51231418872025,46.80171369006421],[7.5269553236543,46.80309411038895],[7.525136504877524,46.80605406773147],[7.526797993010921,46.807865378974945],[7.525855274251348,46.81148853165634],[7.522919708708163,46.81949658675745],[7.522161589597817,46.82330577198031],[7.519102113647922,46.82543624370414],[7.517012555528813,46.830520051609874],[7.514195142769789,46.830899731057144],[7.511147425587304,46.83553428217289],[7.510203459667501,46.83937947646404],[7.507756874529403,46.84004032045974],[7.503595915551427,46.845415637640215],[7.506479778241302,46.84614170753135],[7.503933158154568,46.85553608196615],[7.505208926594703,46.85652394133128],[7.511016829910449,46.85663110118874],[7.52074208394302,46.852690957430056],[7.521734142636482,46.84719500643007],[7.53171162674299,46.83888920398116],[7.530725595448499,46.83796527408593],[7.526556944868234,46.839497730817016],[7.525271810170989,46.83838328014839],[7.52727190350837,46.836602484596476],[7.534087545477067,46.833269672797165],[7.541137664742608,46.83309271154787],[7.542455185643136,46.82910209555372],[7.549715089775154,46.831166956278466],[7.555806618091225,46.83213061996275],[7.559952148667865,46.83084988685554],[7.562000282237408,46.832953522075094],[7.55945472628057,46.83760681551776],[7.554968518786837,46.8538749949809],[7.561735654898567,46.85841869469446],[7.561576145920958,46.86036275274917],[7.56796452612615,46.86114734355969],[7.56975701521713,46.86268261532655],[7.579249320423147,46.86268130589028],[7.582046689598438,46.86269494472187],[7.583298164993673,46.860861931628406],[7.587746105816555,46.86215787501874],[7.591657083188443,46.857611001049655],[7.59344285803371,46.85660383322337],[7.595457116865362,46.857540215863615],[7.597651497041942,46.85281105647037],[7.608639969722707,46.85046463825117],[7.608108157569715,46.848956005991525],[7.607880630652146,46.84831227499298],[7.606536718707853,46.84450112082594],[7.60480301291892,46.84346917613956],[7.604456104923013,46.84192247765178],[7.604254082538256,46.84102143512618],[7.602616773437471,46.836276036818354],[7.600480347514964,46.83634203303178],[7.59940437760961,46.8355294637555],[7.598492655535252,46.83484169138954],[7.59463880272101,46.83705714506605],[7.595621096208546,46.83225138888257],[7.590611629005326,46.83181285126633],[7.585642383995705,46.83119323598002],[7.584143845672757,46.82957237967692],[7.581942539568898,46.827315509952676],[7.580140521094598,46.82833691578263],[7.567852972000763,46.8248242942251],[7.563698416685529,46.830432991330575],[7.561288545837109,46.829472181873264],[7.559992454005661,46.824847243519336],[7.560870700542891,46.81679096542332],[7.562603454049694,46.817005000944945],[7.565913069536639,46.80794214527494],[7.568402292452343,46.80793936419894],[7.570754317833201,46.80002164597388],[7.583177266667125,46.79692037700268],[7.582160704469232,46.80033900168341],[7.585733583117719,46.80445077503082],[7.588209396656557,46.80439450632716],[7.589248482325552,46.80023547871693],[7.592645496105423,46.80082107296645],[7.595056544275487,46.80153204952872],[7.606944985140438,46.80759252972405],[7.612386294888521,46.80935201903084],[7.6207634361521,46.80662692359068],[7.625199730319121,46.801402466657855],[7.627524307581557,46.80235397554157],[7.629567471280134,46.798523948949864],[7.643486376318554,46.79229040352424],[7.646480210947154,46.793932977191474],[7.652899530998314,46.790976061653964],[7.657079343932851,46.79175437419965],[7.65820225580237,46.793483847951364],[7.666838221749236,46.79363429753947],[7.667405044494967,46.79201309169768],[7.670586858840045,46.79364746293367],[7.671154733053835,46.79016508201828],[7.668851421868409,46.79088306890368],[7.655643778211235,46.78650647059849],[7.651968292580516,46.782997955137105],[7.666680542019069,46.786682045192464],[7.668795406432375,46.78603104622168],[7.673383768208383,46.78622953435025],[7.673145263509297,46.78800482165901],[7.675566953334758,46.788640315534956],[7.680357587023217,46.78832806430274],[7.677376779115329,46.79306231145981],[7.680119689086785,46.79605384123717],[7.675546920788515,46.79931163133872],[7.677998281984211,46.80268072029117],[7.687144023364194,46.80253711961973],[7.694353927695526,46.80468735676952],[7.693330381421643,46.806826048074534],[7.69729355756382,46.807673536012565],[7.703372631406976,46.81250998351283],[7.709576481687766,46.81170118902169],[7.710773639591779,46.80928488103026],[7.717148493628057,46.81124315927249],[7.726608157922106,46.80927046538424],[7.726540492932822,46.80886584116425],[7.733253892465823,46.81106164891354],[7.736029815022685,46.81646072796519],[7.742880457265123,46.813939312422356],[7.748798366639793,46.8142904557105],[7.756532212238062,46.81794388788041],[7.760975864275607,46.81599835068524],[7.760223138115618,46.81083888401131],[7.764863428370871,46.80708005677528],[7.770914552436116,46.805971510310904],[7.776908521945832,46.80121695174116],[7.774095948063646,46.79972928183498],[7.769053911132654,46.80142339542409],[7.763496658036446,46.79548610299346],[7.745009731962741,46.793863905650326],[7.743217214915216,46.79489596816047],[7.742538290925265,46.79342071854987],[7.738447158071861,46.79329387214207],[7.734792983917969,46.785187680899654],[7.727811184031795,46.781921283342825],[7.731432586176311,46.78083262489821],[7.729850682487895,46.77839079258073],[7.732060623733132,46.77712218680332],[7.731918673202681,46.77388688027998],[7.737363380686975,46.77494956032701],[7.753994843160713,46.77075533377857],[7.757125807959345,46.77330138128802],[7.760704714438477,46.772747139299824],[7.778833115364943,46.76570788113556],[7.786246144878288,46.765030725947916],[7.787624055442433,46.76008080000526],[7.789893280544571,46.76080518984337],[7.795951888825759,46.75634713750748],[7.803633556640107,46.75961974081964],[7.803114841837833,46.75180518354446],[7.807666614766134,46.74948772993229],[7.805807719854946,46.74035964507603],[7.809935717604646,46.735175673928936],[7.805763292762992,46.729583122299324],[7.801733827913725,46.72839688504201],[7.786761158290822,46.71554833897558],[7.773280060280578,46.710784077324256],[7.771345926457221,46.707179807597626],[7.767207904263943,46.70580376391867],[7.766806930723451,46.70308016195289],[7.758780600344088,46.70036377909688],[7.749354645258007,46.69261133533163],[7.747727147826398,46.69011588264552],[7.749266369463911,46.68816506985108],[7.758734629450864,46.68552302897343],[7.756741679407325,46.68026528653872],[7.747082909591647,46.68304891015593],[7.742804658475485,46.69395849764022],[7.737962122325404,46.6951272099074],[7.735524433344461,46.70023944009319],[7.724800327024473,46.70743083182078],[7.704332809245976,46.712568982201674],[7.70158558994905,46.71186198531613],[7.689490640898041,46.7162717601887],[7.681608194509424,46.724488172089046],[7.675817187912099,46.727758487993995],[7.670755724903957,46.727423435751724],[7.667614657582145,46.73078867808736],[7.663301096063239,46.731355843041285],[7.660421952129687,46.73367509487982],[7.653841231191492,46.7373272218128],[7.651168804352257,46.74149261972286],[7.645632785860927,46.741908452108014],[7.638855296374273,46.74632737584748],[7.631532909014906,46.74210936641323],[7.628990676047157,46.742173886532434],[7.633317486256308,46.74167636541336],[7.628688732302491,46.74002896834042],[7.633712821221962,46.74026880161859],[7.630203255453353,46.736504719637004],[7.632072429364695,46.73452977163867],[7.630114724188189,46.73440802245985],[7.632498024527004,46.734271781788344],[7.630263466812004,46.73392291767587],[7.628585324331465,46.73106245119399],[7.630335061801754,46.727904822393484],[7.62889129351331,46.72282028247937],[7.632895113521287,46.7198639428244],[7.639425223823868,46.720041587704905],[7.638413357078332,46.717343809544474],[7.640310410864182,46.719955474883854],[7.643858291512678,46.71666761596597],[7.641219629906884,46.71615327384761],[7.643953893668438,46.71566534621872],[7.641968835625869,46.715049997723455],[7.643881403486983,46.71482799529791],[7.64370511227755,46.71109877679294],[7.65947152366332,46.703381887686525],[7.663881404971113,46.69694869460172],[7.688754935417367,46.692069116708154],[7.689924128976628,46.688505221161776],[7.686188197333125,46.68767318576889],[7.697078184460718,46.68568446717693],[7.704244945152507,46.68214178903636],[7.703338893496741,46.673801416089226],[7.717420490202255,46.66848394365269],[7.723797038329045,46.6679203791385],[7.725296623297596,46.666090526393816],[7.723701450988017,46.66490440334695],[7.72458423506198,46.66208478442898],[7.721624166782844,46.66246097271281],[7.714444750234946,46.65970339480365],[7.705938290310932,46.66003935456716],[7.689515736467422,46.66666133286855],[7.677149170189905,46.66785002639211],[7.670810129571712,46.666906846320444],[7.660163814675418,46.68274122168387],[7.644404254231441,46.68720454114979],[7.63946451993814,46.690065794322926],[7.635794765334769,46.68855283014776],[7.633614363751713,46.6903835540954],[7.631009932031576,46.697283920389296],[7.633850575013644,46.70261434930308],[7.63226469024445,46.70779215505295],[7.631354910244579,46.709367902086825],[7.627562703844222,46.71167796660522],[7.617860626399422,46.713373013194904],[7.608603722899234,46.71875922079659],[7.601486431685647,46.71373207945643],[7.60196231422337,46.712373083725424],[7.599280653085539,46.71170490946971],[7.601964796999315,46.70755149671478],[7.59824260439493,46.70959511763978]],[[7.520363006563093,46.77489839903594],[7.52374420254297,46.771893286370606],[7.526036172606903,46.77401988793928],[7.530861172149593,46.77262094164259],[7.529283160025845,46.76847800419663],[7.531518371422566,46.76645495398247],[7.529654870677805,46.76294282779119],[7.532421831692119,46.760478561295834],[7.539179786429806,46.7638911242181],[7.540244815382904,46.766406209834905],[7.543023374293781,46.76605110399502],[7.545651404997917,46.768383003506365],[7.551874843101128,46.7669827577685],[7.55409187240426,46.769151150077185],[7.54976524376444,46.771809958672584],[7.552073939367046,46.772677563078595],[7.553440394253495,46.7830110379401],[7.535602350178125,46.781627753928035],[7.529345638081671,46.78554584667879],[7.521493681262207,46.786574528616384],[7.519476856337106,46.787429621417665],[7.517403898818445,46.78392374739571],[7.516198841653325,46.778200786941035],[7.520363006563093,46.77489839903594]],[[7.723527546349878,46.779632781364135],[7.727222639851056,46.7820577000357],[7.713176467036072,46.788146173694535],[7.704534402148075,46.78980103263926],[7.694039107903367,46.78741683182725],[7.703467683753562,46.771230594127594],[7.707165136203171,46.77442886572607],[7.715479380164767,46.77649601454307],[7.71701131497868,46.780305476004095],[7.723527546349878,46.779632781364135]]]};
+const ctx=document.createElement('canvas').getContext('2d');
+const project=([lon,lat])=>[(lon-7.63)*Math.cos(46.75*Math.PI/180)*10000,(46.85-lat)*10000];
+function polygons(geom){return geom.type==='Polygon'?[geom.coordinates]:geom.coordinates;}
+function geometry(polys){const path=new Path2D();let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;let d='';for(const poly of polys)for(const ring of poly){if(!ring.length)continue;for(let i=0;i<ring.length;i++){const [x,y]=project(ring[i]);if(i===0)path.moveTo(x,y);else path.lineTo(x,y);d+=(i?'L':'M')+x.toFixed(3)+','+y.toFixed(3);minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y);}path.closePath();d+='Z';}return {path,d,minX,minY,maxX,maxY};}
+function ringArea(ring){let a=0;for(let i=0;i<ring.length;i++){const [x,y]=project(ring[i]),[u,v]=project(ring[(i+1)%ring.length]);a+=x*v-u*y;}return Math.abs(a)/2;}
+function polygonArea(polys){return polys.reduce((sum,p)=>sum+Math.max(0,ringArea(p[0])-p.slice(1).reduce((a,r)=>a+ringArea(r),0)),0);}
+function anchor(g,contains=(x,y)=>ctx.isPointInPath(g.path,x,y,'evenodd')){const w=g.maxX-g.minX,h=g.maxY-g.minY;let best=null,score=-Infinity;for(let i=0;i<24;i++)for(let j=0;j<24;j++){const x=g.minX+(i+.5)*w/24,y=g.minY+(j+.5)*h/24;if(!contains(x,y))continue;let r=0;for(const dist of [2,4,8,12,18,25,35,50]){if([[dist,0],[-dist,0],[0,dist],[0,-dist],[dist*.7,dist*.7],[-dist*.7,-dist*.7]].every(([dx,dy])=>contains(x+dx,y+dy)))r=dist;else break;}const value=r-Math.hypot(x-(g.minX+g.maxX)/2,y-(g.minY+g.maxY)/2)*.015;if(value>score){best=[x,y];score=value;}}return best||[(g.minX+g.maxX)/2,(g.minY+g.maxY)/2];}
+function overlap(g,against){const w=g.maxX-g.minX,h=g.maxY-g.minY;if(w<=0||h<=0||g.maxX<against.minX||g.minX>against.maxX||g.maxY<against.minY||g.minY>against.maxY)return 0;let inside=0,both=0;const n=30;for(let i=0;i<n;i++)for(let j=0;j<n;j++){const x=g.minX+(i+.5)*w/n,y=g.minY+(j+.5)*h/n;if(ctx.isPointInPath(g.path,x,y,'evenodd')){inside++;if(ctx.isPointInPath(against.path,x,y,'evenodd'))both++;}}return inside?both/inside:0;}
+function el(tag,attrs={},txt){const p=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))p.setAttribute(k,v);if(txt!==undefined)p.textContent=txt;return p;}
+async function jsonFile(path){const r=await fetch(path);if(!r.ok)throw Error(path+' – HTTP '+r.status);return r.json();}
+function quantileThresholds(values,bins){return [...new Set(values.filter(Number.isFinite))].sort((a,b)=>a-b);}
+function colorFor(v,thresholds){if(!Number.isFinite(v))return '#e7e2dd';const idx=thresholds.indexOf(v);return palette[thresholds.length<=1?4:Math.round(Math.max(0,idx)*8/(thresholds.length-1))];}
+function setModeTexts(){
+ $('cityMapTitle').textContent=mode?'So viel kostet eine typische Eigentumswohnung':'So viel kostet ein typisches Einfamilienhaus';
+ $('cityBarsTitle').textContent=mode?'Stadt Thun: Preise in absteigender Rangfolge':'Stadt Thun: Preise in absteigender Rangfolge';
+ $('aggloTitle').textContent=mode?'Agglomeration Thun: Preise in absteigender Rangfolge':'Agglomeration Thun: Preise in absteigender Rangfolge';
+ $('estimateLink').textContent=mode?'Schätzen Sie Ihre Wohnung':'Schätzen Sie Ihr Haus'; $('estimateLink').href=mode?'wohnungen.html':'haus.html';
+ $('refTitle').textContent=mode?'Typische Eigentumswohnung':'Typisches Einfamilienhaus';
+ $('house').classList.toggle('active',!mode); $('flat').classList.toggle('active',!!mode);
+ $('houseArt').style.display=mode?'none':''; $('flatArt').style.display=mode?'':'none';
+ $('specs').innerHTML=(mode?[['110 m²','Wohnfläche'],['12 m²','Balkon / Terrasse'],['Baujahr 2006','']]:[['140 m²','Wohnfläche'],['410 m²','Parzellenfläche'],['Baujahr 2006','']]).map(d=>`<div class="spec"><strong>${d[0]}</strong>${d[1]?`<small>${d[1]}</small>`:''}</div>`).join('');
+}
+function showTip(e,title,value){const tip=$('mapTip'); tip.replaceChildren(); const a=document.createElement('span'); a.textContent=title; const b=document.createElement('strong'); b.textContent=fmt(value); tip.append(a,b); tip.hidden=false; tip.style.left=Math.max(4,Math.min(innerWidth-tip.offsetWidth-6,e.clientX+13))+'px'; tip.style.top=Math.max(4,Math.min(innerHeight-tip.offsetHeight-6,e.clientY+15))+'px';}
+function hideTip(){$('mapTip').hidden=true;}
+// Sichtbare Kartenfläche statt der gesamten administrativen Stadtfläche einpassen.
+function visibleMapBounds(city, rows){
+ const cityRings=polygons(cityBoundary).flat().map(r=>r.map(project));
+ const points=[];
+ const inPath=(g,p)=>ctx.isPointInPath(g.path,p[0],p[1],'evenodd');
+ const cross=(a,b)=>a[0]*b[1]-a[1]*b[0];
+ const sub=(a,b)=>[a[0]-b[0],a[1]-b[1]];
+ for(const row of rows){
+   for(const ring of row.displayPolys.flat().map(r=>r.map(project))){
+     for(const p of ring)if(inPath(city,p))points.push(p);
+     for(const cr of cityRings){
+       for(const p of cr)if(inPath(row.g,p))points.push(p);
+       for(let i=0;i<ring.length;i++)for(let j=0;j<cr.length;j++){
+         const a=ring[i],b=ring[(i+1)%ring.length],c=cr[j],d=cr[(j+1)%cr.length];
+         const u=sub(b,a),v=sub(d,c),q=sub(c,a),den=cross(u,v);
+         if(Math.abs(den)<1e-10)continue;
+         const t=cross(q,v)/den,k=cross(q,u)/den;
+         if(t>=0&&t<=1&&k>=0&&k<=1)points.push([a[0]+t*u[0],a[1]+t*u[1]]);
+       }
+     }
+   }
+ }
+ if(!points.length)return city;
+ let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
+ for(const [x,y] of points){minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y);}
+ return {minX,minY,maxX,maxY};
+}
+// Nur Smartphone: vollständige Beschriftung im Quartier oder ausserhalb mit Hinweislinie.
+function renderMobileCityLabels(svg,city,bounds,rows,thresholds){
+ const vb=svg.viewBox.baseVal;
+ const left=vb.x, top=vb.y, vw=vb.width, vh=vb.height;
+ const W=svg.getBoundingClientRect().width;
+ if(!W||!vw)return;
+ const s=W/vw, H=vh*s;
+ const occupied=[], inside=[], outside=[];
+ const positions=[[0,0]]; for(const r of [4,8,12,16,22,30,40])for(let a=0;a<12;a++)positions.push([r*Math.cos(a*Math.PI/6),r*Math.sin(a*Math.PI/6)]);
+ const intersects=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
+ const luminance=hex=>{
+   const c=hex.slice(1).match(/../g).map(v=>parseInt(v,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
+   return .2126*c[0]+.7152*c[1]+.0722*c[2];
+ };
+ const px=(x,y)=>[(x-left)*s,(y-top)*s];
+ const geo=(x,y)=>[left+x/s,top+y/s];
+ for(const d of [...rows].sort((a,b)=>a.area-b.area)){
+   const contains=(x,y)=>ctx.isPointInPath(d.g.path,x,y,'evenodd')&&ctx.isPointInPath(city.path,x,y,'evenodd');
+   const [ax,ay]=px(...anchor(d.g,contains));
+   const name=featuredCity[d.plz];
+   ctx.font='750 10px system-ui'; const plzWidth=ctx.measureText(d.plz).width;
+   ctx.font='650 9px system-ui'; const nameWidth=ctx.measureText(name).width;
+   const width=Math.max(plzWidth,nameWidth)+8, height=25;
+   const innerWidth=Math.max(plzWidth*.9,nameWidth*8/9)+3, innerHeight=20;
+   const item={d,name,ax,ay,width,height};
+   // Die beiden dunkelsten Violettstufen (bzw. vergleichbar dunkle Farben) immer extern.
+   const dark=luminance(colorFor(d.values[mode],thresholds))<.16;
+   let placed=null;
+   if(!dark)for(const [dx,dy] of positions){
+     const x=ax+dx,y=ay+dy,b={x:x-innerWidth/2,y:y-10,w:innerWidth,h:innerHeight};
+     if(!contains(...geo(x,y))||occupied.some(c=>intersects(b,c)))continue;
+     // Nur die tatsächlichen Schriftzeilen prüfen, nicht die leeren Ecken des Rechtecks.
+     let ok=true;
+     for(const [lineWidth,thunine,fontSize] of [[plzWidth*.9,-2,9],[nameWidth*8/9,8,8]]){
+       let hits=0,total=0;
+       for(let i=0;i<9;i++)for(const dy of [-fontSize*.75,-fontSize*.35,0]){
+         total++;if(contains(...geo(x+(i/8-.5)*(lineWidth+2),y+thunine+dy)))hits++;
+       }
+       if(hits/total<.89){ok=false;break;}
+     }
+     if(ok){placed={...item,x,y,internal:true};occupied.push(b);break;}
+   }
+   if(placed)inside.push(placed);else outside.push(item);
+ }
+ // Freie weisse Beschriftungsbänder ober- und unterhalb der Karte.
+ // Die Karte behält ihre volle Breite; nur die SVG-Höhe wächst bei Bedarf.
+ const gap=8, edge=4, rowHeight=31;
+ const bands={top:[],bottom:[]};
+ function add(side,item){
+   let row=bands[side].at(-1);
+   if(!row||row.reduce((sum,d)=>sum+d.width+gap,0)+item.width>W-2*edge){row=[];bands[side].push(row);}
+   row.push(item);
+ }
+ for(const item of outside.sort((a,b)=>a.ax-b.ax))add(item.ay<H/2?'top':'bottom',item);
+ const extraTop=bands.top.length?bands.top.length*rowHeight+4:0;
+ const extraBottom=bands.bottom.length?bands.bottom.length*rowHeight+4:0;
+ const newH=vh+(extraTop+extraBottom)/s;
+ svg.setAttribute('viewBox',`${left} ${top-extraTop/s} ${vw} ${newH}`);
+ svg.setAttribute('height',newH);svg.style.aspectRatio=`${vw} / ${newH}`;
+ const leaderLayer=el('g',{'pointer-events':'none'}),textLayer=el('g',{'pointer-events':'none'});
+ svg.append(leaderLayer,textLayer);
+ const obstacles=[], leaders=[];
+ function text(item,x,y){
+   const [gx,gy]=geo(x,y);
+   const g=el('g',{class:'label',style:'fill:#000',transform:`translate(${gx},${gy}) scale(${1/s})`});
+   g.append(el('text',{y:-2,style:`font-size:${item.internal?9:10}px;font-weight:750`},item.d.plz),el('text',{y:item.internal?8:10,style:`font-size:${item.internal?8:9}px;font-weight:650`},item.name));
+   textLayer.append(g);
+   const b=g.getBBox();
+   obstacles.push({x:x+b.x-2,y:y+b.y-2,w:b.width+4,h:b.height+4});
+ }
+ for(const item of inside)text(item,item.x,item.y);
+ for(const side of ['top','bottom']){
+   bands[side].forEach((row,index)=>{
+     row.sort((a,b)=>a.ax-b.ax);
+     let cursor=edge;
+     for(const item of row){item.x=Math.max(item.ax,cursor+item.width/2);cursor=item.x+item.width/2+gap;}
+     cursor=W-edge;
+     for(const item of [...row].reverse()){item.x=Math.min(item.x,cursor-item.width/2);cursor=item.x-item.width/2-gap;}
+     const y=side==='top'?-18-index*rowHeight:H+18+index*rowHeight;
+     for(const item of row){
+       const endY=y+(side==='top'?13:-11);
+       leaders.push({start:[item.ax,item.ay],end:[item.x,endY]});
+       text(item,item.x,y);
+     }
+   });
+ }
+ // Sicherheitsmaske: auch in extrem engen Situationen bleiben alle Texte frei.
+ const mask=el('mask',{id:'mobileLeaderMask',maskUnits:'userSpaceOnUse',maskContentUnits:'userSpaceOnUse',x:left,y:top-extraTop/s,width:vw,height:newH});
+ mask.append(el('rect',{x:left,y:top-extraTop/s,width:vw,height:newH,fill:'white'}));
+ for(const r of obstacles){const [x,y]=geo(r.x,r.y);mask.append(el('rect',{x,y,width:r.w/s,height:r.h/s,fill:'black'}));}
+ svg.querySelector('defs').append(mask);leaderLayer.setAttribute('mask','url(#mobileLeaderMask)');
+ for(const {start,end} of leaders){
+   const points=[start,end].map(p=>geo(...p));
+   const d=points.map((p,i)=>(i?'L':'M')+p.join(',')).join(' ');
+   leaderLayer.append(el('path',{d,fill:'none',stroke:'#746c67','stroke-width':'.8','vector-effect':'non-scaling-stroke','stroke-linecap':'round','stroke-linejoin':'round'}));
+   const [a,b]=geo(...start);
+   leaderLayer.append(el('circle',{cx:a,cy:b,r:1.5/s,fill:'#746c67',stroke:'#fff','stroke-width':'.5','vector-effect':'non-scaling-stroke'}));
+ }
+
+}
+
+function renderCityMap(){
+ const svg=$('cityMap'); svg.replaceChildren();
+ const city=geometry(polygons(cityBoundary));
+ const bounds=visibleMapBounds(city,cityFeatured);
+ const padding=Math.max(bounds.maxX-bounds.minX,bounds.maxY-bounds.minY)*.004;
+ const w=bounds.maxX-bounds.minX,h=bounds.maxY-bounds.minY;
+ const vw=w+2*padding+w*.11,vh=h+2*padding;
+ svg.setAttribute('viewBox', `${bounds.minX-padding} ${bounds.minY-padding} ${vw} ${vh}`);
+ svg.setAttribute('width',vw); svg.setAttribute('height',vh);
+ svg.style.aspectRatio=`${vw} / ${vh}`;
+ const defs=el('defs'),clip=el('clipPath',{id:'thunClip'});clip.append(el('path',{d:city.d,'clip-rule':'evenodd'}));defs.append(clip);svg.append(defs);const layer=el('g',{'clip-path':'url(#thunClip)'});svg.append(layer);
+ const values=cityFeatured.map(d=>d.values[mode]).filter(Number.isFinite);
+ const thresholds=quantileThresholds(values,9);
+ const legend=$('cityLegend'); legend.replaceChildren();
+ const unit=document.createElement('div');unit.className='legend-unit';unit.textContent='Mio. CHF';legend.append(unit);
+ for(let i=0;i<palette.length;i++){const cell=document.createElement('div'),sw=document.createElement('i'),txt=document.createElement('span');sw.style.background=palette[i];const vals=thresholds.filter(v=>colorFor(v,thresholds)===palette[i]);txt.textContent=vals.length?(vals[0]===vals.at(-1)?vals[0].toFixed(2):vals[0].toFixed(2)+'–'+vals.at(-1).toFixed(2)):'–';cell.append(sw,txt);legend.append(cell);}
+ const labels=[];
+ for(const d of cityFeatured){
+   const color=colorFor(d.values[mode],thresholds);
+   const path=el('path',{class:'region',d:d.g.d,'fill-rule':'evenodd',fill:color,tabindex:0,role:'button'});
+   path.append(el('title',{}, `${d.label} · ${fmt(d.values[mode])}`));
+   path.onpointermove=e=>{if(e.pointerType!=='touch')showTip(e,d.label,d.values[mode]);};
+   path.onpointerleave=hideTip;
+   path.onclick=e=>showTip(e,d.label,d.values[mode]);
+   path.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();showTip({clientX:innerWidth/2,clientY:180},d.label,d.values[mode]);}};
+   layer.append(path);
+   labels.push(d);
+ }
+
+ if(matchMedia('(max-width:760px)').matches){
+   renderMobileCityLabels(svg,city,bounds,labels,thresholds);
+   return;
+ }
+ const occupied=[]; const mobile=matchMedia('(max-width:760px)').matches; const positions=[[0,0],[0,-13],[0,13],[-14,0],[14,0],[-12,-12],[12,-12],[0,-24],[0,24]];
+ const vb=svg.viewBox.baseVal, r=svg.getBoundingClientRect(), s=Math.min(r.width/vb.width,r.height/vb.height)||1;
+ function fits(b){return !occupied.some(c=>b.x<c.x+c.w&&b.x+b.w>c.x&&b.y<c.y+c.h&&b.y+b.h>c.y)}
+ function box(x,y,w,h){return {x:x*s-w/2,y:y*s-h/2,w,h}}
+ for(const d of labels){
+   const contains=(x,y)=>ctx.isPointInPath(d.g.path,x,y,'evenodd')&&ctx.isPointInPath(city.path,x,y,'evenodd');
+   const [ax,ay]=anchor(d.g,contains);
+   const text=d.label;
+   const lines=[d.plz,featuredCity[d.plz]];
+   ctx.font=(mobile?'750 9px':'750 11px')+' system-ui'; const width=Math.max(...lines.map(line=>ctx.measureText(line).width))+8, height=mobile?20:24;
+   let placed=null;
+   for(const [dx,dy] of positions){const x=ax+dx/s,y=ay+dy/s,b=box(x,y,width,height); if(!contains(x,y) || !fits(b)) continue; placed={x,y,b,lines}; break;}
+   if(!placed) continue; occupied.push(placed.b);
+   const g=el('g',{class:'label',style:'fill:'+ (['#944C88','#64346E'].includes(colorFor(d.values[mode],thresholds))?'white':'#000'),transform:`translate(${placed.x},${placed.y}) scale(${1/s})`});
+   if(placed.lines.length===1){g.append(el('text',{y:4},placed.lines[0]));}
+   else {g.append(el('text',{y:-2},placed.lines[0]), el('text',{class:'long',y:10},placed.lines[1]));}
+   svg.append(g);
+ }
+}
+function renderBars(targetId, rows, labelKey){
+ const box=$(targetId); box.replaceChildren();
+ const vals=rows.map(r=>r.values[mode]).filter(Number.isFinite); const max=Math.max(...vals,1); const thresholds=quantileThresholds(vals,9);
+ for(const r of rows.slice().sort((a,b)=>(b.values[mode]??-1)-(a.values[mode]??-1))){
+   
+   const row=document.createElement('div'); row.className='bar-row';
+   const lab=document.createElement('div'); lab.className='bar-label'; lab.textContent=r[labelKey];
+   const track=document.createElement('div'); track.className='bar-track'; const fill=document.createElement('div'); fill.className='bar-fill'; fill.style.width=((r.values[mode]??0)/max*100).toFixed(1)+'%'; fill.style.background=colorFor(r.values[mode],thresholds); track.append(fill);
+   const val=document.createElement('div'); val.className='bar-value'; val.textContent=fmt(r.values[mode]);
+   row.append(lab,track,val); box.append(row);
+ }
+}
+(async function init(){
+ try{
+   if(location.protocol==='file:') throw Error('Bitte über Live Server öffnen, nicht per Doppelklick.');
+   const [geo,houseData,flatData,models]=await Promise.all([
+     jsonFile('daten/baulandkarte_daten.json'),
+     jsonFile('daten/immobilienpreise.json'),
+     jsonFile('daten/wohnungspreise.json'),
+     Promise.allSettled([window.wrHausReady,window.wrWohnungReady])
+   ]);
+   if(models.some(m=>m.status!=='fulfilled'||typeof m.value?.reference!=='function')) throw Error('Bewertungsfunktion fehlt. Bitte die beiden JS-Dateien aus dem bisherigen Kartenpaket verwenden.');
+   if(!Array.isArray(geo.polygone)) throw Error('PLZ-Geometrien fehlen in baulandkarte_daten.json.');
+   const target=geometry(polygons(agglomeration));
+   const city=geometry(polygons(cityBoundary));
+   const groups=new Map();
+   for(const [id,geom] of geo.polygone){
+     const plz=String(id); if(!/^\d{4}$/.test(plz)) continue;
+     const polys=geom[0]==='Polygon'?[geom[1]]:geom[0]==='MultiPolygon'?geom[1]:[]; if(!polys.length) continue;
+     const g=geometry(polys); if(g.maxX<target.minX||g.minX>target.maxX||g.maxY<target.minY||g.minY>target.maxY) continue;
+     if(!groups.has(plz)) groups.set(plz,[]); groups.get(plz).push(...polys);
+   }
+   for(const [plz,polys] of groups){
+     const g=geometry(polys); if(overlap(g,target)<.20) continue;
+     const place=String(houseData[plz]?.ort||flatData[plz]?.ort||'').replace(/^\d{4}\s+/,'').trim();
+     const row={plz, place, g, polys, area:polygonArea(polys), inCity:overlap(g,city)>0, values:[null,null]};
+     for(let k=0;k<2;k++){const model=models[k].status==='fulfilled'?models[k].value:null; const value=model?.reference?.(plz); if(Number.isFinite(value)&&value>0) row.values[k]=Math.round(value/1000)/1000;}
+     chosen.push(row);
+   }
+   cityFeatured=chosen.filter(d=>d.inCity && featuredCity[d.plz]).map(d=>{const parts=d.polys.filter(p=>overlap(geometry([p]),city)>0).sort((a,b)=>polygonArea([b])-polygonArea([a]));const displayPolys=parts.slice(0,1).map(p=>[p[0]]);const g=geometry(displayPolys);return {...d,g,displayPolys,label:`${d.plz} ${featuredCity[d.plz]}`}});
+   const aggloRows=chosen.filter(d=>!featuredCity[d.plz] && d.place && !/^Thun(?:\s|$)/i.test(d.place)).map(d=>({...d,name:d.plz+' '+d.place}));
+   allData.agglo=aggloRows;
+   function refresh(){setModeTexts(); renderCityMap(); renderBars('cityBars',cityFeatured,'label'); renderBars('aggloBars',aggloRows,'name'); $('status').textContent=cityFeatured.some(d=>Number.isFinite(d.values[mode]))?'':'Keine Preiswerte verfügbar. Bitte die Bewertungs-JS aus dem bisherigen Kartenpaket und die JSON-Dateien prüfen.';}
+   $('house').onclick=()=>{mode=0;refresh();}; $('flat').onclick=()=>{mode=1;refresh();};
+   refresh(); let resizeTimer; window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(renderCityMap,100)});
+ }catch(e){ console.error(e); $('status').textContent='Karte konnte nicht geladen werden: '+e.message; }
+})();
+</script>
+</body>
+</html>
